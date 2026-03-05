@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login — Cafe Ziz</title>
+  <link rel="stylesheet" href="pos.css">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    body {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      background: var(--bg-primary);
+      overflow: auto;
+    }
+    .login-card {
+      background: var(--bg-card);
+      padding: 40px;
+      border-radius: 24px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.05);
+      width: 100%;
+      max-width: 400px;
+      text-align: center;
+      border: 1px solid var(--border);
+    }
+    .login-logo {
+      width: 100px;
+      height: 100px;
+      margin: 0 auto 20px;
+      display: block;
+      border-radius: 20px;
+      box-shadow: var(--shadow-accent);
+    }
+    h2 { margin-bottom: 8px; font-weight: 800; }
+    p { color: var(--text-muted); margin-bottom: 30px; font-size: 14px; }
+    
+    .form-group { text-align: left; margin-bottom: 20px; }
+    label { display: block; margin-bottom: 8px; font-weight: 600; font-size: 14px; }
+    select, input {
+      width: 100%;
+      padding: 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg-primary);
+      font-family: inherit;
+      font-size: 16px;
+      outline: none;
+      transition: all 0.3s;
+    }
+    select:focus, input:focus { border-color: var(--accent); box-shadow: 0 0 0 4px rgba(184,134,11,0.1); }
+    
+    .btn-login {
+      width: 100%;
+      background: var(--accent);
+      color: white;
+      border: none;
+      padding: 16px;
+      border-radius: 12px;
+      font-weight: 800;
+      font-size: 16px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      transition: 0.3s;
+      margin-top: 10px;
+    }
+    .btn-login:hover { transform: translateY(-2px); box-shadow: 0 10px 20px rgba(184,134,11,0.2); }
+    
+    .error-msg {
+      color: var(--red);
+      font-size: 13px;
+      margin-top: 15px;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+<div class="login-card">
+  <img src="logo-ziz.png" class="login-logo" alt="Logo">
+  <h2 style="font-family:'Amiri', serif; letter-spacing: 1px;">CAFE ZIZ</h2>
+  <p style="text-transform: uppercase; font-weight: 700; letter-spacing: 1.5px; margin-bottom: 25px;">S-salam ! Dkheel l-Khedma</p>
+  
+  <div class="form-group">
+    <label style="display:flex; align-items:center; gap:8px;"><i data-lucide="user"></i> UTILISATEUR (Khetar s-miya)</label>
+    <select id="userSelect" style="border: 2px solid var(--border); font-weight: 700;">
+      <!-- Users populated by JS -->
+    </select>
+  </div>
+  
+  <div class="form-group" style="position:relative;">
+    <label style="display:flex; align-items:center; gap:8px;"><i data-lucide="lock"></i> PIN (Mot de passe)</label>
+    <input type="password" id="pinInput" placeholder="••••" maxlength="8" style="border: 2px solid var(--border); font-weight: 800; text-align: center; font-size: 24px; letter-spacing: 5px;">
+  </div>
+  
+  <button class="btn-login" onclick="handleLogin()" style="height: 60px; font-size: 18px; text-transform: uppercase;">
+    <i data-lucide="log-in"></i> DKHEEL DB
+  </button>
+  
+  <div id="errorMsg" class="error-msg" style="padding: 10px; background: rgba(239, 68, 68, 0.1); border-radius: 8px; margin-top: 20px; font-weight: 600;">❌ PIN awla s-miya ghalat!</div>
+
+  <div style="margin-top: 30px; font-size: 11px; color: var(--text-muted); opacity: 0.6;">
+    &copy; 2026 Cafe Ziz — System Nadi v1.0
+  </div>
+</div>
+
+<script src="auth.js"></script>
+<script>
+  // Populate users from localStorage
+  function loadUsers() {
+    const select = document.getElementById('userSelect');
+    // Ensure auth is initialized to pick up migrations
+    initAuth();
+    
+    const users = JSON.parse(localStorage.getItem('ziz_users') || '[]');
+    
+    select.innerHTML = '<option value="" disabled selected>Khetar s-miyatek...</option>';
+    
+    users.sort((a,b) => (a.role === 'admin' ? -1 : 1)).forEach(u => {
+      const opt = document.createElement('option');
+      opt.value = u.username;
+      
+      let prefix = u.role === 'admin' ? '🛡️ ' : '☕ ';
+      opt.textContent = prefix + u.username;
+      select.appendChild(opt);
+    });
+  }
+
+  function handleLogin() {
+    const user = document.getElementById('userSelect').value;
+    const pin = document.getElementById('pinInput').value;
+    const error = document.getElementById('errorMsg');
+    
+    const result = login(user, pin);
+    if (result.success) {
+      if (result.role === 'admin') {
+        window.location.href = 'admin.html';
+      } else {
+        window.location.href = 'pos.html';
+      }
+    } else {
+      error.style.display = 'block';
+      error.textContent = '❌ ' + result.message;
+    }
+  }
+
+  // Keypress listener
+  document.getElementById('pinInput').addEventListener('keypress', (e) => {
+    if (e.key === 'Enter') handleLogin();
+  });
+
+  window.onload = () => {
+    if (window.lucide) lucide.createIcons();
+    loadUsers();
+  };
+</script>
+
+</body>
+</html>

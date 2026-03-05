@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="fr" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Admin Dashboard — Cafe Ziz</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="pos.css"/>
+  <link rel="stylesheet" href="admin.css"/>
+  <script src="auth.js"></script>
+  <script>checkAuth('admin');</script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body class="admin-body">
+
+<header class="header">
+  <div class="header-logo">
+    <div class="logo-icon"><img src="logo-ziz.png" style="width:100%;height:100%;object-fit:cover;border-radius:10px;" alt="Logo"></div>
+    <div class="header-text">
+      <h1>Dashboard Admin</h1>
+      <span>Cafe Ziz</span>
+    </div>
+  </div>
+  <div class="header-info">
+    <div class="clock" id="clock">--:--</div>
+  </div>
+  <div class="header-actions">
+    <a href="pos.html" class="btn-admin-link" style="display:flex; align-items:center; gap:8px;"><i data-lucide="shopping-cart" style="width:18px;height:18px;"></i> Retour au POS</a>
+  </div>
+  <div class="header-actions">
+    <button class="filter-btn" onclick="logout()" style="background:var(--red);color:white;border:none;">
+      <i data-lucide="log-out" style="width:16px;height:16px;vertical-align:middle;"></i> KHROUJ
+    </button>
+  </div>
+</header>
+
+<div class="admin-container">
+  
+  <!-- REPORTING PERIOD SELECTOR -->
+  <div class="report-filters">
+    <h3 style="display:flex; align-items:center; gap:8px;"><i data-lucide="calendar"></i> Rapports (Le-hssab b l-we9t)</h3>
+    <div class="filter-btns">
+      <button class="filter-btn active" id="btnDay" onclick="setPeriod('day')">L-youm (Jour)</button>
+      <button class="filter-btn" id="btnWeek" onclick="setPeriod('week')">Hada Simana (Semaine)</button>
+      <button class="filter-btn" id="btnMonth" onclick="setPeriod('month')">Had Chhar (Mois)</button>
+      <button class="filter-btn" id="btnYear" onclick="setPeriod('year')">Had l-Am (Année)</button>
+    </div>
+    <button class="btn-print-report" onclick="printReport()" style="display:flex; align-items:center; justify-content:center; gap:8px;"><i data-lucide="printer" style="width:18px;height:18px;"></i> Imprimer Rapport</button>
+  </div>
+
+  <!-- SALES CHART PANEL (NEW) -->
+  <div class="admin-panel chart-panel" style="margin-bottom: 24px;">
+    <div class="panel-header">
+      <h3 style="display:flex; align-items:center; gap:8px;"><i data-lucide="line-chart"></i> Mibyane d-Sales (Aperçu des Ventes)</h3>
+    </div>
+    <div class="panel-body">
+      <div style="height: 300px; position: relative;">
+        <canvas id="salesChart"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- ROW 1A: STAFF STATS (NEW) -->
+  <div class="stats-row" style="margin-bottom: 24px; gap: 24px;">
+    <div class="staff-stats-card admin-panel" style="flex: 1.5;">
+      <div class="panel-header">
+        <h3 style="display:flex; align-items:center; gap:8px;"><i data-lucide="users"></i> Dakhl par Khaddam (Ventes par Serveur)</h3>
+      </div>
+      <div class="panel-body">
+        <div id="staffStatsList" class="staff-grid">
+          <!-- Staff stats will appear here -->
+        </div>
+      </div>
+    </div>
+
+    <!-- ATTENDANCE PANEL -->
+    <div class="attendance-card admin-panel" style="flex: 1;">
+      <div class="panel-header">
+        <h3 style="display:flex; align-items:center; gap:8px;"><i data-lucide="clock"></i> Pointeuse</h3>
+      </div>
+      <div class="panel-body" style="max-height: 400px; overflow-y: auto;">
+        <div id="attendanceList" class="attendance-list">
+          <!-- Attendance logs will appear here -->
+        </div>
+      </div>
+    </div>
+
+    <!-- TOP PRODUCTS PANEL -->
+    <div class="top-products-card admin-panel" style="flex: 1;">
+      <div class="panel-header">
+        <h3 style="display:flex; align-items:center; gap:8px;"><i data-lucide="award"></i> Top Produits (Sells)</h3>
+      </div>
+      <div class="panel-body">
+        <div id="topProductsList" class="attendance-list">
+          <!-- Top products will appear here -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ROW 1: STATS -->
+  <div class="stats-row">
+    <div class="stat-card revenue">
+      <div class="stat-icon"><i data-lucide="coins" style="width:32px;height:32px;"></i></div>
+      <div class="stat-content">
+        <span class="stat-label">Total Dakhl (Revenus)</span>
+        <h2 id="totalRevenue">0.00 DH</h2>
+      </div>
+    </div>
+    <div class="stat-card expenses">
+      <div class="stat-icon"><i data-lucide="trending-down" style="width:32px;height:32px;"></i></div>
+      <div class="stat-content">
+        <span class="stat-label">Total Khrouj (Dépenses)</span>
+        <h2 id="totalExpenses">0.00 DH</h2>
+      </div>
+    </div>
+    <div class="stat-card profit">
+      <div class="stat-icon"><i data-lucide="line-chart" style="width:32px;height:32px;"></i></div>
+      <div class="stat-content">
+        <span class="stat-label">Baki (Bénéfice Net)</span>
+        <h2 id="netProfit">0.00 DH</h2>
+      </div>
+    </div>
+    <div class="stat-card sales">
+      <div class="stat-icon"><i data-lucide="shopping-bag" style="width:32px;height:32px;"></i></div>
+      <div class="stat-content">
+        <span class="stat-label">Nombre de Ventes</span>
+        <h2 id="salesCount">0</h2>
+      </div>
+    </div>
+  </div>
+
+  <!-- USER MANAGEMENT PANEL (NEW) -->
+  <div class="admin-panel user-panel" style="margin-bottom: 24px;">
+    <div class="panel-header">
+      <h3 style="display:flex; align-items:center; gap:8px;"><i data-lucide="shield-check"></i> Gestion des Comptes (Srbay & Admin)</h3>
+    </div>
+    <div class="panel-body">
+      <div class="user-management-grid" style="display:grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px;">
+        <div class="add-user-form" style="background:rgba(0,0,0,0.02); padding:15px; border-radius:12px; border:1px dashed var(--border);">
+          <h4>Zid Khaddam / Srbay</h4>
+          <div class="form-group" style="margin-top:10px;">
+            <input type="text" id="newUserName" placeholder="Smia (Nom)" style="width:100%; margin-bottom:8px;">
+            <input type="password" id="newUserPin" placeholder="PIN (4 chiffres)" maxlength="4" style="width:100%; margin-bottom:10px;">
+            <select id="userRole" style="width:100%; margin-bottom:10px;">
+              <option value="srbay">Srbay (Waitstaff)</option>
+              <option value="admin">Amin (Administrator)</option>
+            </select>
+            <button onclick="addUser()" style="width:100%; background:var(--accent); color:white; border:none; padding:10px; border-radius:8px; font-weight:bold; cursor:pointer;">ZID</button>
+          </div>
+        </div>
+        <div class="users-list-container">
+          <h4>Liste des Comptes</h4>
+          <div id="usersList" style="margin-top:10px; display:flex; flex-direction:column; gap:8px;">
+            <!-- Users will appear here -->
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="admin-grid">
+    <!-- LEFT: EXPENSES LIST ONLY -->
+    <div class="admin-panel">
+      <div class="panel-header">
+        <h3 style="display:flex; align-items:center; gap:8px;"><i data-lucide="book-open"></i> Liste des Dépenses (Khrouj)</h3>
+      </div>
+      <div class="expenses-list" id="expensesList">
+        <!-- Expenses will be loaded here -->
+      </div>
+    </div>
+
+    <!-- RIGHT: SALES HISTORY -->
+    <div class="admin-panel history-panel">
+      <div class="panel-header">
+        <h3 style="display:flex; align-items:center; gap:8px;"><i data-lucide="scroll-text"></i> Historique des Ventes (Dakhl)</h3>
+        <div style="display:flex; gap:8px;">
+          <button class="btn-clear-history" onclick="clearSalesHistory()" style="background:var(--red); border-color:var(--red); display:flex; align-items:center; justify-content:center; gap:8px;"><i data-lucide="trash-2" style="width:16px;height:16px;"></i> Mseh l-bi3</button>
+          <button class="btn-clear-history" onclick="confirmResetAll()" title="Reset Tout">Reset All</button>
+        </div>
+      </div>
+      <div class="history-list" id="historyList">
+        <!-- History will be loaded here -->
+      </div>
+    </div>
+  </div> <!-- end admin-grid -->
+
+  <!-- SAUVEGARDE PANEL (NEW) -->
+  <div class="admin-panel backup-panel" style="margin-top:24px;">
+    <div class="panel-header">
+      <h3 style="display:flex; align-items:center; gap:8px;"><i data-lucide="database"></i> Sauvegarde (Backup & WhatsApp)</h3>
+    </div>
+    <div class="panel-body">
+      <div style="display:flex; gap:16px; flex-wrap:wrap;">
+        <button class="btn-admin-link" style="background:var(--bg-card); border:1px solid var(--border); padding:12px 20px; border-radius:12px; font-weight:800; cursor:pointer; display:flex; align-items:center; gap:8px;" onclick="downloadBackup()">
+          <i data-lucide="download" style="width:20px;height:20px;"></i> Telecharger Backup
+        </button>
+                <button class="btn-whatsapp" style="background:#25D366; color:white; border:none; padding:12px 20px; border-radius:12px; font-weight:800; cursor:pointer; display:flex; align-items:center; gap:8px;" onclick="sendWhatsAppBackup()">
+            <i data-lucide="message-circle" style="width:20px;height:20px;"></i> WhatsApp Backup (Fichier)
+          </button>
+
+          <button class="btn-whatsapp" style="background:#128C7E; color:white; border:none; padding:12px 20px; border-radius:12px; font-weight:800; cursor:pointer; display:flex; align-items:center; gap:8px;" onclick="sendWhatsAppReport()">
+            <i data-lucide="file-text" style="width:20px;height:20px;"></i> WhatsApp Rapport (Text)
+          </button>
+        
+        <label class="btn-expense-link" style="background:rgba(239,68,68,0.05); border:1px dashed var(--red); color:var(--red); padding:12px 20px; border-radius:12px; font-weight:800; cursor:pointer; display:flex; align-items:center; gap:8px;">
+          <i data-lucide="upload" style="width:20px;height:20px;"></i> Restaurer Backup
+          <input type="file" id="backupInputAdmin" style="display:none;" onchange="uploadBackup(event)">
+        </label>
+      </div>
+      <p style="margin-top:15px; font-size:13px; color:var(--text-muted);">
+        <i data-lucide="info" style="width:14px;height:14px;vertical-align:middle;"></i> Khouya, dima dir backup bach l-hssab dyalk i-bqa m7mi 3ndek f PC awla f WhatsApp.
+      </p>
+    </div>
+  </div>
+
+</div>
+
+<!-- TOAST -->
+<div id="globalToast" class="toast"></div>
+
+<!-- PRINT AREA -->
+<div id="printAreaAdmin" class="print-area-hidden"></div>
+
+<script src="admin.js"></script>
+<script>
+  lucide.createIcons();
+</script>
+</body>
+</html>

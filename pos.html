@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="fr" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Cafe Ziz Lakis — POS</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Amiri:wght@400;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="pos.css"/>
+  <script src="auth.js"></script>
+  <script>checkAuth();</script>
+</head>
+<body>
+
+<!-- ===== HEADER ===== -->
+<header class="header">
+  <div class="header-logo">
+    <div class="logo-icon"><img src="logo-ziz.png" style="width:100%;height:100%;object-fit:cover;border-radius:10px;" alt="Logo"></div>
+    <div class="header-text">
+      <h1>Cafe Ziz</h1>
+      <span>Azilal</span>
+    </div>
+  </div>
+  <div class="staff-selector-wrap" style="margin-left: 20px; display: flex; gap: 8px; align-items: center;">
+    <select id="tableSelect" onchange="changeTable()" style="background: rgba(255,255,255,0.05); border: 2px solid var(--accent); color: var(--text-primary); padding: 10px 16px; border-radius: var(--radius-sm); font-family: var(--font); font-weight: 800; font-size: 18px; cursor: pointer; outline: none; backdrop-filter: blur(10px);">
+      <option value="Emporter">🛍️ À Emporter</option>
+      <option value="Table 1">🪑 Table 1</option>
+      <option value="Table 2">🪑 Table 2</option>
+      <option value="Table 3">🪑 Table 3</option>
+      <option value="Table 4">🪑 Table 4</option>
+      <option value="Table 5">🪑 Table 5</option>
+      <option value="Table 6">🪑 Table 6</option>
+      <option value="Table 7">🪑 Table 7</option>
+      <option value="Table 8">🪑 Table 8</option>
+      <option value="Table 9">🪑 Table 9</option>
+      <option value="Table 10">🪑 Table 10</option>
+    </select>
+    
+    <select id="staffSelect" onchange="changeStaff()" style="background: rgba(255,255,255,0.05); border: 2px solid var(--accent); color: var(--accent); padding: 10px 16px; border-radius: var(--radius-sm); font-family: var(--font); font-weight: 800; font-size: 18px; cursor: pointer; outline: none; backdrop-filter: blur(10px);">
+      <option value="">👤 Serveur...</option>
+    </select>
+    <button id="btnShift" class="btn-shift" onclick="toggleShift()" style="padding: 10px 16px; border-radius: 8px; border: 1.5px solid var(--border); background: rgba(255,255,255,0.1); color: #fff; cursor: pointer; font-size: 16px; font-weight: 800; white-space: nowrap; backdrop-filter: blur(5px);">Bda/Sala</button>
+  </div>
+  
+  <div id="userInfo" style="display:none; align-items:center; gap:10px; background:rgba(184,134,11,0.1); padding:8px 15px; border-radius:30px; border:1px solid var(--accent); margin-left: 10px;">
+    <i data-lucide="user" style="width:16px;height:16px;color:var(--accent);"></i>
+    <span id="loggedUserName" style="font-weight:800; color:var(--accent); font-size:14px; text-transform:uppercase;">Admin</span>
+  </div>
+  <div class="header-info">
+    <div class="clock" id="clock">--:--</div>
+    <div class="date" id="date">---</div>
+  </div>
+  <div class="header-actions">
+    <button class="btn-expense-link" onclick="openExpenseModal()"><i data-lucide="banknote" style="width:18px;height:18px;vertical-align:bottom;margin-right:6px;"></i> Khrouj</button>
+    <a href="admin.html" class="btn-admin-link"><i data-lucide="layout-dashboard" style="width:18px;height:18px;vertical-align:bottom;margin-right:6px;"></i> Admin</a>
+    <button class="btn-settings" onclick="toggleSettings()" title="Paramètres"><i data-lucide="settings" style="width:20px;height:20px;"></i></button>
+  </div>
+</header>
+
+<!-- ===== SETTINGS PANEL ===== -->
+<div class="settings-overlay" id="settingsOverlay" onclick="toggleSettings()"></div>
+<div class="settings-panel" id="settingsPanel">
+  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px;">
+    <h3><i data-lucide="settings" style="vertical-align:bottom;margin-right:8px;"></i> Paramètres</h3>
+    <button onclick="logout()" style="background:var(--red); color:white; border:none; padding:8px 12px; border-radius:8px; font-weight:bold; cursor:pointer; font-size:12px; display:flex; align-items:center; gap:5px;">
+      <i data-lucide="log-out" style="width:14px;height:14px;"></i> KHROUJ
+    </button>
+  </div>
+  <div class="form-group">
+    <label>Nom du Café</label>
+    <input type="text" id="cafeName" value="Cafe Ziz Lakis" />
+  </div>
+  <div class="form-group">
+    <label>Adresse</label>
+    <input type="text" id="cafeAddress" value="Azilal" />
+  </div>
+  <div class="form-group">
+    <label>Message de fin</label>
+    <input type="text" id="cafeMessage" value="Merci pour votre visite 🙏" />
+  </div>
+  <div class="form-group">
+    <label>WiFi (optionnel)</label>
+    <input type="text" id="cafeWifi" value="" placeholder="Ex: Ziz_Free" />
+  </div>
+
+  <hr style="border:0; border-top:1px solid var(--border); margin: 20px 0;"/>
+  
+  <div class="settings-group">
+    <h4 style="color:var(--accent); margin-bottom:12px; display:flex; align-items:center; gap:8px;"><i data-lucide="users" style="width:20px;height:20px;"></i> Personnel (Khdamat)</h4>
+    <div style="display:flex; gap:8px; margin-bottom:12px;">
+      <input type="text" id="newStaffName" placeholder="Nom du serveur..." style="flex:1; background:rgba(0,0,0,0.2); border:1px solid var(--border); color:#fff; padding:8px; border-radius:4px;"/>
+      <button onclick="addStaff()" style="background:var(--accent); border:none; padding:8px 12px; border-radius:4px; color:#000; font-weight:700; cursor:pointer;">Zid</button>
+    </div>
+    <div id="staffList" style="display:flex; flex-direction:column; gap:6px;">
+      <!-- Staff list -->
+    </div>
+  </div>
+
+  <hr style="border:0; border-top:1px solid var(--border); margin: 20px 0;"/>
+
+  <div class="settings-group">
+    <h4 style="color:var(--accent); margin-bottom:12px; display:flex; align-items:center; gap:8px;"><i data-lucide="database" style="width:20px;height:20px;"></i> Sauvegarde (Backup)</h4>
+    <div style="display:flex; flex-direction:column; gap:8px;">
+      <button class="btn-admin-link" style="text-align:center; display:flex; justify-content:center; align-items:center; gap:8px; padding:10px; border-radius:8px; font-weight:800; border:1px solid var(--border-accent); cursor:pointer;" onclick="downloadBackup()"><i data-lucide="download" style="width:18px;height:18px;"></i> Telecharger Backup</button>
+      <label class="btn-expense-link" style="text-align:center; display:flex; justify-content:center; align-items:center; gap:8px; cursor:pointer; padding:10px; border-radius:8px; font-weight:800; border:1px solid rgba(255,82,82,0.3);">
+        <i data-lucide="upload" style="width:18px;height:18px;"></i> Restaurer Backup
+        <input type="file" id="backupInput" style="display:none;" onchange="uploadBackup(event)">
+      </label>
+      <button id="btnWhatsappBackup" class="btn-whatsapp" style="display:none; justify-content:center; align-items:center; gap:8px; padding:10px; border-radius:8px; font-weight:800; background:#25D366; color:white; border:none; cursor:pointer;" onclick="sendWhatsAppBackup()">
+        <i data-lucide="message-circle" style="width:18px;height:18px;"></i> WhatsApp Backup (Admin)
+      </button>
+    </div>
+  </div>
+
+  <hr style="border:0; border-top:1px solid var(--border); margin: 20px 0;"/>
+  <button class="btn-save" style="display:flex; justify-content:center; align-items:center; gap:8px;" onclick="saveSettings()"><i data-lucide="save" style="width:18px;height:18px;"></i> Sauvegarder</button>
+  <button class="btn-close-settings" onclick="toggleSettings()">Fermer</button>
+</div>
+
+<!-- ===== MAIN LAYOUT ===== -->
+<div class="main-layout">
+
+  <!-- LEFT: PRODUCTS -->
+  <div class="products-panel">
+    <!-- Search Bar -->
+    <div style="padding: 16px 20px 0; flex-shrink: 0;">
+      <div style="position: relative; display: flex; align-items: center;">
+        <i data-lucide="search" style="position: absolute; left: 14px; width: 18px; height: 18px; color: var(--text-muted);"></i>
+        <input type="text" id="searchInput" onkeyup="searchProducts()" placeholder="9ellab 3la chi 7aja (ex: Tacos, Panini...)" style="width: 100%; padding: 12px 14px 12px 40px; border-radius: var(--radius-sm); border: 1px solid var(--border); background: var(--bg-card); color: var(--text-primary); font-family: var(--font); font-size: 15px; outline: none; transition: border-color 0.2s;">
+      </div>
+    </div>
+    <!-- Category Tabs -->
+    <div class="category-tabs" id="categoryTabs"></div>
+    <!-- Products Grid -->
+    <div class="products-grid" id="productsGrid"></div>
+    <!-- Add Product -->
+    <div class="add-product-bar">
+      <button class="btn-add-product" onclick="openAddProduct()" style="display:flex; align-items:center; justify-content:center; gap:8px;"><i data-lucide="plus-circle" style="width:18px;height:18px;"></i> Ajouter Produit</button>
+    </div>
+  </div>
+
+  <!-- RIGHT: ORDER / BILL -->
+  <div class="order-panel">
+    <div class="order-header">
+      <h2 style="display:flex; align-items:center; gap:8px;"><i data-lucide="receipt"></i> Commande</h2>
+      <span class="order-number" id="orderNumber">#001</span>
+    </div>
+
+    <!-- Order Items -->
+    <div class="order-items" id="orderItems">
+      <div class="order-empty">
+        <div class="empty-icon"><i data-lucide="shopping-cart" style="width:40px;height:40px;opacity:0.6;margin-bottom:16px;"></i></div>
+        <p>Aucun article sélectionné</p>
+        <small>Cliquez sur un produit pour l'ajouter</small>
+      </div>
+    </div>
+
+    <!-- Totals -->
+    <div class="order-totals">
+      <div class="total-row">
+        <span>Sous-total</span>
+        <span id="subtotal">0.00 DH</span>
+      </div>
+      <div class="total-row discount-row">
+        <span>Remise</span>
+        <div class="discount-input-wrap">
+          <input type="number" id="discountInput" value="0" min="0" max="100" oninput="updateTotals()"/>
+          <span>%</span>
+        </div>
+      </div>
+      <div class="total-row grand-total">
+        <span>TOTAL</span>
+        <span id="grandTotal">0.00 DH</span>
+      </div>
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="order-actions">
+      <button class="btn-clear" onclick="clearOrder()" style="display:flex; align-items:center; justify-content:center; gap:8px;"><i data-lucide="trash-2" style="width:18px;height:18px;"></i> Effacer</button>
+      <button class="btn-print" onclick="printTicket()" id="btnPrint" style="display:flex; align-items:center; justify-content:center; gap:8px;"><i data-lucide="printer" style="width:18px;height:18px;"></i> Imprimer</button>
+    </div>
+    <div class="order-actions-row2">
+      <button class="btn-preview" onclick="openPreview()" style="display:flex; align-items:center; justify-content:center; gap:8px;"><i data-lucide="eye" style="width:18px;height:18px;"></i> Aperçu Ticket</button>
+      <button class="btn-new-order" onclick="newOrder()" style="display:flex; align-items:center; justify-content:center; gap:8px;"><i data-lucide="plus" style="width:18px;height:18px;"></i> Nouvelle Commande</button>
+    </div>
+
+    <!-- Stats -->
+    <div class="daily-stats">
+      <div class="stat-item">
+        <div class="stat-val" id="statOrders">0</div>
+        <div class="stat-label">Commandes</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-val" id="statRevenue">0 DH</div>
+        <div class="stat-label">Recettes</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-val" id="statItems">0</div>
+        <div class="stat-label">Articles</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== ADD PRODUCT MODAL ===== -->
+<div class="modal-overlay" id="addProductModal">
+  <div class="modal-box">
+    <h3 style="display:flex; align-items:center; gap:8px;"><i data-lucide="plus-circle"></i> Nouveau Produit</h3>
+    <div class="form-group">
+      <label>Catégorie</label>
+      <select id="newProdCat">
+        <option value="Boissons Chaudes">Boissons Chaudes</option>
+        <option value="Jus & Froids">Jus & Froids</option>
+        <option value="Snacks">Snacks</option>
+        <option value="Ramadan">Ramadan</option>
+        <option value="Autres">Autres</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>Nom</label>
+      <input type="text" id="newProdName" placeholder="Ex: Café Crème"/>
+    </div>
+    <div class="form-group">
+      <label>Prix (DH)</label>
+      <input type="number" id="newProdPrice" placeholder="10" min="0.5"/>
+    </div>
+    <div class="form-group">
+      <label>Lien d'image (Optionnel)</label>
+      <input type="text" id="newProdImage" placeholder="https://..."/>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-modal-cancel" onclick="closeAddProduct()">Annuler</button>
+      <button class="btn-modal-save" onclick="saveNewProduct()" style="display:flex; align-items:center; justify-content:center; gap:8px;"><i data-lucide="check" style="width:16px;height:16px;"></i> Ajouter</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== EXPENSE MODAL ===== -->
+<div class="modal-overlay" id="expenseModal">
+  <div class="modal-box">
+    <h3 style="display:flex; align-items:center; gap:8px;"><i data-lucide="banknote"></i> Ajouter Dépense (Khrouj)</h3>
+    <div class="form-group">
+      <label>Désignation / Motif</label>
+      <input type="text" id="posExpLabel" placeholder="Ex: S-khra, Gaz, Khlass..."/>
+    </div>
+    <div class="form-group">
+      <label>Montant (DH)</label>
+      <input type="number" id="posExpAmount" placeholder="0.00"/>
+    </div>
+    <div class="form-group">
+      <label>Catégorie</label>
+      <select id="posExpCat">
+        <option value="Marchandises">Marchandises</option>
+        <option value="Charges">Charges (L'eau/Gaz)</option>
+        <option value="Personnel">Personnel</option>
+        <option value="Autre">Autre</option>
+      </select>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-modal-cancel" onclick="closeExpenseModal()">Annuler</button>
+      <button class="btn-modal-save" onclick="saveExpense()" style="display:flex; align-items:center; justify-content:center; gap:8px;"><i data-lucide="check" style="width:16px;height:16px;"></i> Enregistrer</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== TICKET PREVIEW MODAL ===== -->
+<div class="modal-overlay" id="previewModal">
+  <div class="modal-box ticket-preview-box">
+    <h3 style="text-align:center;margin-bottom:12px;display:flex;align-items:center;justify-content:center;gap:8px;"><i data-lucide="ticket"></i> Aperçu du Ticket</h3>
+    <div class="ticket-preview" id="ticketPreview"></div>
+    <div class="modal-actions" style="margin-top:16px">
+      <button class="btn-modal-cancel" onclick="closePreview()">Fermer</button>
+      <button class="btn-print" onclick="printTicket()" style="display:flex; align-items:center; justify-content:center; gap:8px;"><i data-lucide="printer" style="width:16px;height:16px;"></i> Imprimer</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== PRINT AREA (hidden) ===== -->
+<div id="printArea" class="print-area-hidden"></div>
+
+<script src="pos.js"></script>
+<script>
+  lucide.createIcons();
+</script>
+</body>
+</html>
